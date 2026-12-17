@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbo Tumble &mdash; 2D Kart Racers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="ui">
+  <!-- ================= TITLE ================= -->
+  <section id="screen-title" class="screen active">
+    <div class="title-wrap">
+      <div class="logo-chip">🏁</div>
+      <h1 class="logo">TURBO<span>TUMBLE</span></h1>
+      <p class="tagline">Colorful 2D kart racing for 1&ndash;2 players</p>
+      <div class="title-buttons">
+        <button class="btn big" id="btn-1p"><span class="btn-emoji">🏎️</span> 1 Player <small>vs bots</small></button>
+        <button class="btn big" id="btn-2p"><span class="btn-emoji">🎮</span> 2 Players <small>split-screen</small></button>
+        <button class="btn ghost" id="btn-help">❔ How to play</button>
+      </div>
+      <div class="controls-strip">
+        <div class="controls-card p1">
+          <h4>Player 1</h4>
+          <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive &nbsp;•&nbsp; <kbd>E</kbd> use item</p>
+        </div>
+        <div class="controls-card p2">
+          <h4>Player 2</h4>
+          <p><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> drive &nbsp;•&nbsp; <kbd>Shift</kbd> use item</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HELP ================= -->
+  <section id="screen-help" class="screen">
+    <div class="panel">
+      <header class="screen-head"><h2>How to play</h2><button class="btn ghost back" data-back="title">Back</button></header>
+      <div class="help-grid">
+        <div class="help-card">
+          <h3>🏁 Race</h3>
+          <p>Complete every lap and cross the finish line first. Follow the track, grab item boxes and use boost pads to fly.</p>
+          <p>Off-road grass slows you down, so keep it on the road.</p>
+        </div>
+        <div class="help-card">
+          <h3>🎁 Items</h3>
+          <p>Drive through glowing <b>?</b> boxes to get a random item. Press your item key to use it:</p>
+          <ul class="item-list">
+            <li><span class="item-ico">⚡</span> <b>Turbo</b> &mdash; instant speed boost</li>
+            <li><span class="item-ico">🚀</span> <b>Rocket</b> &mdash; homes in on the racer ahead</li>
+            <li><span class="item-ico">🍌</span> <b>Banana</b> &mdash; drop a peel behind you</li>
+            <li><span class="item-ico">🛡️</span> <b>Shield</b> &mdash; block the next hit</li>
+            <li><span class="item-ico">🛢️</span> <b>Oil</b> &mdash; drop a slippery slick</li>
+          </ul>
+          <p><b>…plus 12 more chaos items:</b> Mega &amp; Mini Size, Blur Bomb, Mirror Madness, Freeze Ray, Teleport Swap, Rainbow Rush, Mine, Rocket Storm, Black Hole, Confetti Chaos and Ghost.</p>
+        </div>
+        <div class="help-card">
+          <h3>🎮 Controls</h3>
+          <p><b>Player 1:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>E</kbd></p>
+          <p><b>Player 2:</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> + <kbd>Shift</kbd></p>
+          <p><b>Pause:</b> <kbd>Esc</kbd></p>
+        </div>
+        <div class="help-card">
+          <h3>🔧 Garage</h3>
+          <p>Every character can be tuned: pick a body, wheels and paint. Parts change your <b>speed</b>, <b>acceleration</b> and <b>handling</b>.</p>
+          <p>Try a grippy setup on twisty tracks and a fast one on wide speedways.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GARAGE ================= -->
+  <section id="screen-garage" class="screen">
+    <header class="screen-head">
+      <h2>Pick your ride</h2>
+      <button class="btn ghost back" data-back="title">Back</button>
+    </header>
+    <div id="garage-players" class="garage-players"></div>
+    <footer class="screen-foot">
+      <button class="btn primary" id="btn-garage-next">Choose track →</button>
+    </footer>
+  </section>
+
+  <!-- ================= TRACK SELECT ================= -->
+  <section id="screen-tracks" class="screen">
+    <header class="screen-head">
+      <h2>Choose a track</h2>
+      <button class="btn ghost back" data-back="garage">Back</button>
+    </header>
+    <div class="difficulty-row" id="bot-difficulty"></div>
+    <div id="track-cards" class="track-cards"></div>
+    <footer class="screen-foot">
+      <button class="btn primary" id="btn-start-race">Start race 🏁</button>
+    </footer>
+  </section>
+
+  <!-- ================= PAUSE ================= -->
+  <section id="screen-pause" class="screen overlay">
+    <div class="panel pause-panel">
+      <h2>Paused</h2>
+      <div class="pause-buttons">
+        <button class="btn primary" id="btn-resume">Resume</button>
+        <button class="btn" id="btn-restart">Restart race</button>
+        <button class="btn ghost" id="btn-quit">Quit to menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="screen-results" class="screen">
+    <header class="screen-head"><h2>Race results</h2></header>
+    <div id="results-body"></div>
+    <footer class="screen-foot">
+      <button class="btn primary" id="btn-race-again">Race again</button>
+      <button class="btn" id="btn-results-tracks">Change track</button>
+      <button class="btn ghost" id="btn-results-menu">Main menu</button>
+    </footer>
+  </section>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/circuits.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/render.js"></script>
+<script src="js/racer.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
